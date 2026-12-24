@@ -1,0 +1,18 @@
+[package]
+name = "llm_agent"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+async-channel = "2.5.0"
+candle-core = "0.11.1"
+candle-examples = "0.11.1"
+candle-nn = "0.11.1"
+candle-transformers = "0.11.1"
+erl_dist = "0.8.0"
+erl_dist_tls = { version = "0.1.0", path = "../erl_dist_tls" }
+futures = "0.3.34"
+smol = "2.0.2"
+# Pinned to match the version candle-examples itself depends on - adding a
+# different version here makes Rust see two distinct `Tokenizer` types.
+tokenizers = "=0.23.2"

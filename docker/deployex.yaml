@@ -1,0 +1,53 @@
+# DeployEx in a container, for the rust-elixir-cluster demo (see ../README.md).
+# Based on devops/docker/deployex.yaml, the trial config of guides/docs/docker/README.md.
+account_name: "local"
+hostname: "localhost"
+port: 5001
+scheme: "http"
+check_origin: false
+
+release_adapter: "local"
+release_bucket: "/bucket"
+
+secrets_adapter: "env"
+secrets_path: "not-used"
+
+version: "1.2.0"
+otp_version: 29
+os_target: "ubuntu-24.04"
+enable_release_check: false
+
+monitored_app_log_stdout: true
+
+applications:
+  - name: "myorchestrator"
+    language: "elixir"
+    replicas: 1
+    deploy_rollback_timeout_ms: 600000
+    deploy_schedule_interval_ms: 5000
+    replica_ports:
+      - key: PORT
+        base: 4500
+    env:
+      - key: SECRET_KEY_BASE
+        value: "z71RG05qtR1_4hV21bMp7h77QqYGCWOFCGVFEFSn3vHefzrHGOMzNQguanbhzObK"
+  - name: "myllmagent"
+    language: "rust"
+    non_beam_distribution_env: true
+    replicas: 1
+    deploy_rollback_timeout_ms: 600000
+    deploy_schedule_interval_ms: 5000
+    replica_ports:
+      - key: PORT
+        base: 4600
+    env:
+      - key: LLM_MODEL_PATH
+        value: "models/qwen2-0_5b-instruct-q4_0.gguf"
+      - key: LLM_TOKENIZER_PATH
+        value: "models/tokenizer.json"
+      # The same certificate, key and CA DeployEx's own node reads via
+      # DEPLOYEX_OTP_TLS_CERT_PATH (see devops/docker/Dockerfile) - myllmagent picks them up
+      # as OTP_TLS_CERT_PATH (see erl_dist_tls) and joins the cluster over mutual TLS, matching
+      # DeployEx's own default.
+      - key: OTP_TLS_CERT_PATH
+        value: "/certs"

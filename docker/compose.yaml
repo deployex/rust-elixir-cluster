@@ -1,0 +1,32 @@
+# DeployEx containerized, running the rust-elixir-cluster demo (myorchestrator + myllmagent).
+# Based on devops/docker/compose.yaml in the deployex repo; see ../README.md and that repo's
+# guides/docs/docker/README.md.
+#
+# Needs a checkout of the deployex repo - set DEPLOYEX_PATH if it isn't a sibling of this repo
+# (../../deployex relative to this file, the default).
+#
+# mTLS for DeployEx's own OTP distribution stays on, its default - myllmagent reads the same
+# certificate, key and CA over OTP_TLS_CERT_PATH (see deployex.yaml) and joins over mutual TLS
+# itself, via erl_dist_tls.
+services:
+  deployex:
+    image: deployex-trial:latest
+    build:
+      context: ${DEPLOYEX_PATH:-../../deployex}
+      dockerfile: devops/docker/Dockerfile
+    environment:
+      DEPLOYEX_SECRET_KEY_BASE: "e4CXwPpjrAJp9NbRobS8dXmOHfn0EBpFdhZlPmZo1y3N/BzW9Z/k7iP7FjMk+chi"
+      DEPLOYEX_ERLANG_COOKIE: "cookie"
+      # The hash of "deployex", the password of the admin user. Each $ is doubled for compose
+      DEPLOYEX_ADMIN_HASHED_PASSWORD: '$$2b$$12$$vNAn.RJezPdQF7Dcy4c9Q.p34hdeNnkIaGTk80xdc/Rk18vWjUOC.'
+    volumes:
+      - ./deployex.yaml:/etc/deployex/deployex.yaml:ro
+      - ${DEPLOYEX_PATH:-../../deployex}/devops/docker/bucket:/bucket
+    ports:
+      - "5001:5001" # the DeployEx dashboard
+      # myorchestrator's own chat UI. A range, not a single port: with replicas: 1, DeployEx
+      # still keeps an extra port set free for the rollback window, so the active instance's
+      # port alternates between 4500 and 4501 across deployments (see
+      # Deployer.Engine.Worker's do_restart_deployments/1 and keep_previous_deployment/2).
+      - "4500-4501:4500-4501"
+    stop_grace_period: 60s

@@ -1,0 +1,11 @@
+[package]
+name = "echo_agent"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+env_logger = "0.11.13"
+erl_dist = "0.8.0"
+erl_dist_tls = { path = "../erl_dist_tls" }
+futures = "0.3"
+smol = "2"
